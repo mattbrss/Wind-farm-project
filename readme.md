@@ -1,7 +1,10 @@
-Run the simulation by launching Windfarm_main
+# Wind Farm Simulation
 
-Wind_data contains all the data extracting function
-Windfarm_layout contains the different layout function
-Current available layout are the following:
-    - basic_layout: a simple square patern layout
-    - optimized_layout_rhombus: an AEP optimized rhombus layout
+Run the simulation by launching `Windfarm_main`.
+
+- **`Wind_data`**: Contains all wind data extraction functions.
+- **`Windfarm_layout`**: Contains the different wind farm layout functions.
+
+### Available layouts
+- `basic_layout`: Simple square-pattern layout.
+- `optimized_layout_rhombus`: AEP-optimized rhombus layout.
