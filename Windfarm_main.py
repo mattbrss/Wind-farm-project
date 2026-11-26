@@ -3,7 +3,13 @@ from floris import FlorisModel
 from Windfarm_layout import optimized_layout_rhombus, plot_layout
 from Wind_data_V1 import build_floris_wind_rose, get_A_k,U_mean,U_mean_global,plot_weibull, sectors_12, f
 
-z_hub = 90.0
+# =====================================================================
+# Paramètres du parc éolien et du modèle FLORIS
+# =====================================================================
+
+z_hub = 90.0 # hauteur du moyeu en mètres
+R = 126.0 # rotor diameter in meters
+d_min = 4*R # minimum distance between turbines
 side = 3000.0  # Parcelle de 3x3 km
 A_90, k_90 = get_A_k(z_hub)  # Récupération des paramètres interpolés à 90 m
 # ---------------------------------------------------------------------
@@ -11,35 +17,26 @@ A_90, k_90 = get_A_k(z_hub)  # Récupération des paramètres interpolés à 90 
 wind_rose_5deg, wind_directions, wind_speeds, freq_table = build_floris_wind_rose(sectors_12, f, A_90, k_90, d_theta=5.0)
 
 # =====================================================================
-# 5. CONFIGURATION DU PARC ET DU MODÈLE FLORIS
+# CONFIGURATION DU PARC ET DU MODÈLE FLORIS
 # =====================================================================
-# Instanciation du modèle avec le fichier Gauss-Curl Hybrid demandé
-fmodel = FlorisModel("gch.yaml") # Assurez-vous du bon chemin
+fmodel = FlorisModel("gch.yaml") # Instanciation du modèle avec le fichier Gauss-Curl Hybrid
 fmodel.set(reference_wind_height=z_hub, wind_data=wind_rose_5deg, turbine_type=["nrel_5MW"])
-
-# Définition de l'agencement (exemple avec 4 turbines en carré)
-# Contraintes: Parcelle 3x3 km, distance minimale 4D = 4 * 126m = 504m
-R = 126.0 # rotor diameter in meters
-d_min = 4*R # minimum distance between turbines
 
 # Création de la grille de positions
 x , y , N = optimized_layout_rhombus(d_min, side, fmodel=fmodel) # Fonction pour générer un agencement optimisé dans la parcelle
 fmodel.set(layout_x=x,layout_y=y,)
 
 # =====================================================================
-# 6. EXÉCUTION DE LA SIMULATION ET CALCUL DE L'AEP
+# EXÉCUTION DE LA SIMULATION ET CALCUL DE L'AEP
 # =====================================================================
 fmodel.run()
 
 # Récupération de l'AEP (Annual Energy Production)
-# (Attention: la méthode exacte dépend de la version de FLORIS utilisée,
-# se référer à 006_get_farm_aep.py comme suggéré dans l'énoncé)
 aep_wh = fmodel.get_farm_AEP()
 aep_gwh = aep_wh / 1e9
 
-
 # =====================================================================
-# 7. CALCUL DU LCOE
+# CALCUL DU LCOE
 # =====================================================================
 # Paramètres financiers du devoir
 c_cap = 1.3e6  # 1.3 M€ / MW
@@ -61,7 +58,7 @@ aep_mwh = aep_wh / 1e6
 lcoe = (CRF * (C_fix + c_cap * P_farm) + c_OM * P_farm) / aep_mwh
 
 # =====================================================================
-# 8. AFFICHAGE DES RÉSULTATS
+# AFFICHAGE DES RÉSULTATS
 # =====================================================================
 
 print(f"--- RÉSULTATS À HAUTEUR DU MOYEU (90 m) ---")
