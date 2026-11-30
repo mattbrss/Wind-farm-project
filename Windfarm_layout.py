@@ -78,7 +78,7 @@ def optimized_layout_rhombus(d_min, side, fmodel, angle=None):
     d_min (float): Minimum distance between turbines.
     side (float): Length of the side of the square area.
     fmodel (FlorisModel): An instance of the FlorisModel class on whose basis the optimal layout is calculated.
-    angle (float, optional): If provided, this angle will be used for the layout instead of calculating the optimal angle.
+    angle (float, optional): If provided, this angle will be used for the layout instead of calculating the optimal angle (0-180 degrees).
 
     Returns:
     x (ndarray): x-coordinates of the turbines.
