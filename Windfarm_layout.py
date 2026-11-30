@@ -70,7 +70,7 @@ def lattice_from_angle(theta_deg, d_min, side):
     inside = ((pts >= -eps) & (pts <= side + eps)).all(axis=1)
     return pts[inside, 0], pts[inside, 1]
 
-def optimized_layout_rhombus(d_min, side, fmodel):
+def optimized_layout_rhombus(d_min, side, fmodel, angle=None):
     """
     Generate an optimized layout of wind turbines within a square area.
 
@@ -78,13 +78,17 @@ def optimized_layout_rhombus(d_min, side, fmodel):
     d_min (float): Minimum distance between turbines.
     side (float): Length of the side of the square area.
     fmodel (FlorisModel): An instance of the FlorisModel class on whose basis the optimal layout is calculated.
+    angle (float, optional): If provided, this angle will be used for the layout instead of calculating the optimal angle.
 
     Returns:
     x (ndarray): x-coordinates of the turbines.
     y (ndarray): y-coordinates of the turbines.
     N (int): Number of turbines in one row/column.
     """
-    optimal_angle, angles, aeps = optimal_layout_angle_rhombus(d_min, side, fmodel)
+    if angle is None:
+        optimal_angle, angles, aeps = optimal_layout_angle_rhombus(d_min, side, fmodel)
+    else:
+        optimal_angle = angle
     x, y = lattice_from_angle(optimal_angle, d_min, side)
     N = len(x)  # Number of turbines
     return x, y, N
