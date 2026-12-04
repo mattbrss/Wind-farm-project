@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from Windfarm_main import aep_par_turbine
+from Wake_analysis import aep_par_turbine
 
 ti_values = [0.04, 0.06, 0.08, 0.10, 0.12]
 power_values = [10,15]  
@@ -38,7 +38,7 @@ def intensity_turbulence_analysis(fmodel, wind_rose, ti_values, P_farm, N):
         aep = fmodel.get_farm_AEP() / 1e9
         aep_results.append(aep)
 
-        aep_w, aep_f = aep_par_turbine(N)
+        aep_w, aep_f = aep_par_turbine(N, fmodel)
         loss_turb = 1.0 - aep_w / aep_f                           # perte de chaque turbine
         loss_per_turb_ti.append(loss_turb)
         wake_loss_farm = 1.0 - aep_w.sum() / aep_f.sum()          # perte globale du parc
