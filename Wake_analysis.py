@@ -68,3 +68,13 @@ def plot_sillage_losses_against_spacing_and_turbine_count(spacings_D, WL_sp, N_s
     for a in axs: a.grid(alpha=0.3)
     plt.tight_layout()
     plt.show()
+
+def plot_LCOE_vs_spacing(spacings_D, LCOE_sp, N_sp):
+    fig_lcoe, ax = plt.subplots(figsize=(8, 5))
+    ax.plot(spacings_D, LCOE_sp, "o-")
+    for i in range(len(spacings_D)):
+        ax.annotate(f"N={N_sp[i]}", (spacings_D[i], LCOE_sp[i]), textcoords="offset points", xytext=(0, 10), ha='center')
+    ax.set(xlabel="Espacement [D]", ylabel="LCOE [€/MWh]", title="LCOE vs espacement")
+    ax.grid(alpha=0.3)
+    plt.tight_layout()
+    plt.show()

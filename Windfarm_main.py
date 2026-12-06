@@ -3,7 +3,7 @@ from floris import FlorisModel
 
 from Wind_data_V1 import build_floris_wind_rose, get_A_k,U_mean,U_mean_global,plot_weibull, sectors_12, f
 from Windfarm_layout import optimized_layout_rhombus, optimal_layout_angle_rhombus, plot_layout, lattice_from_angle
-from Wake_analysis import aep_par_turbine, plot_loss_per_turbine, plot_flow_field_dominant_direction, plot_sillage_losses_against_spacing_and_turbine_count
+from Wake_analysis import aep_par_turbine, plot_loss_per_turbine, plot_flow_field_dominant_direction, plot_sillage_losses_against_spacing_and_turbine_count, plot_LCOE_vs_spacing
 from Cost_analysis import plot_fixed_cost_sensivity
 # =====================================================================
 # Paramètres du parc éolien et du modèle FLORIS
@@ -112,6 +112,7 @@ fmodel.set(layout_x=x, layout_y=y) # Reset the layout to the original one
 
 # Plot of wake losses against spacing and turbine count
 plot_sillage_losses_against_spacing_and_turbine_count(spacings_D, WL_sp, N_sp, AEP_sp)
+plot_LCOE_vs_spacing(spacings_D, lcoe_func(N_sp*P_turb, AEP_sp*1e3), N_sp) # AEP en MWh = GWh*1e3
 
 # =====================================================================
 # 4. CRITICAL VIEW : sensibilité de l'optimum au coût fixe Cfix
