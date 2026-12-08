@@ -1,11 +1,38 @@
 import numpy as np
 from floris import FlorisModel
+from pathlib import Path
 
-from Wind_data_V1 import build_floris_wind_rose, get_A_k,U_mean,U_mean_global,plot_weibull, sectors_12, f
+from Wind_data import build_floris_wind_rose, get_A_k,U_mean,U_mean_global,plot_weibull, read_gwa_lib, read_gwa_manual
 from Windfarm_layout import optimized_layout_rhombus, optimal_layout_angle_rhombus, plot_layout, lattice_from_angle
 from Wake_analysis import aep_par_turbine, plot_loss_per_turbine, plot_flow_field_dominant_direction, plot_sillage_losses_against_spacing_and_turbine_count, plot_LCOE_vs_spacing
 from Cost_analysis import plot_fixed_cost_sensivity
 from Parametric_analysis import intensity_turbulence_analysis, power_of_turbine_analysis
+
+# =====================================================================
+# Paramètres du parc éolien et du modèle FLORIS
+# =====================================================================
+LIB_FILE = Path(__file__).parent / "gwc_point_1.lib" 
+Z0_TARGET = 0.03 # roughness
+sectors_12, f, HEIGHTS, A_TAB, K_TAB, Z0_USED = read_gwa_manual(Z0_TARGET) # lecture du fichier .lib exporté depuis GWA
+z_hub = 90.0 # hauteur du moyeu en mètres
+R = 126.0 # rotor diameter in meters
+d_min = 4*R # minimum distance between turbines
+side = 3000.0  # Parcelle de 3x3 km
+A_90, k_90 = get_A_k(z_hub,HEIGHTS, A_TAB, K_TAB)  # Récupération des paramètres interpolés à 90 m
+# ---------------------------------------------------------------------
+# Création de la WindRose à résolution 5°
+wind_rose_5deg, wind_directions, wind_speeds, freq_table = build_floris_wind_rose(sectors_12, f, A_90, k_90, d_theta=5.0)
+
+# =====================================================================
+# CONFIGURATION DU PARC ET DU MODÈLE FLORIS
+# =====================================================================
+fmodel = FlorisModel("gch.yaml") # Instanciation du modèle avec le fichier Gauss-Curl Hybrid
+fmodel.set(reference_wind_height=z_hub, wind_data=wind_rose_5deg, turbine_type=["nrel_5MW"])
+
+# Création de la grille de positions
+theta_opt, _, _ = optimal_layout_angle_rhombus(d_min, side, fmodel)
+x , y , N = optimized_layout_rhombus(d_min, side, fmodel=fmodel, angle=theta_opt) # Fonction pour générer un agencement optimisé dans la parcelle
+fmodel.set(layout_x=x,layout_y=y,)
 
 
 # =====================================================================
@@ -178,6 +205,10 @@ plot_fixed_cost_sensivity(spacings_D, N_sp, AEP_sp, lcoe_func, P_turb)
 fmodel.set(layout_x=x_opt, layout_y=y_opt)
 P_farm_opt = N_opt * P_turb
 
+print(f"--- RÉSULTATS À HAUTEUR DU MOYEU (90 m) ---")
+print(f"Vitesse moyenne globale à 90 m : {U_mean_global(A_90, k_90, f):.2f} m/s")
+wind_rose_5deg.plot()
+plot_weibull(A_90, k_90, f, wind_speeds, freq_table, sectors_12) # Visualisation de la distribution de Weibull
 ti_values = [0.04, 0.06, 0.08, 0.10, 0.12]
 power_values = [10, 15]
 
