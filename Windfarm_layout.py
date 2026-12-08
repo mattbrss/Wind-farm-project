@@ -94,14 +94,14 @@ def optimized_layout_rhombus(d_min, side, fmodel, angle=None):
     return x, y, N
 
 def plot_layout(x, y, side, d_min):
-    x = np.asarray(x).ravel()      # marche pour un meshgrid ou une liste
+    x = np.asarray(x).ravel()      # works with a meshgrid or a list
     y = np.asarray(y).ravel()
 
-    fig, ax = plt.subplots(figsize=(6, 6))
-    ax.plot([0, side, side, 0, 0], [0, 0, side, side, 0], "r-", lw=2)   # bordure
+    _, ax = plt.subplots(figsize=(6, 6))
+    ax.plot([0, side, side, 0, 0], [0, 0, side, side, 0], "r-", lw=2)   # border
     ax.scatter(x, y, c="tab:blue", edgecolor="k")
     ax.set_aspect("equal")
     ax.set_xlabel("x (m)")
     ax.set_ylabel("y (m)")
-    ax.set_title(f"Agencement du parc éolien ({len(x)} turbines, d_min={d_min:.1f} m)")
+    ax.set_title(f"Wind farm layout ({len(x)} turbines, d_min={d_min:.1f} m)")
     plt.show()
