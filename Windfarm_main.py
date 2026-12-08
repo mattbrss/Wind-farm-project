@@ -2,21 +2,22 @@ import numpy as np
 from floris import FlorisModel
 from pathlib import Path
 
-from Wind_data import build_floris_wind_rose, get_A_k,U_mean,U_mean_global,plot_weibull, read_gwa_lib
+from Wind_data import build_floris_wind_rose, get_A_k,U_mean,U_mean_global,plot_weibull, read_gwa_lib, read_gwa_manual
 from Windfarm_layout import optimized_layout_rhombus, optimal_layout_angle_rhombus, plot_layout, lattice_from_angle
 from Wake_analysis import aep_par_turbine, plot_loss_per_turbine, plot_flow_field_dominant_direction, plot_sillage_losses_against_spacing_and_turbine_count
 from Cost_analysis import plot_fixed_cost_sensivity
+
 # =====================================================================
 # Paramètres du parc éolien et du modèle FLORIS
 # =====================================================================
 LIB_FILE = Path(__file__).parent / "gwc_point_1.lib" 
-Z0_TARGET = 0.1
-sectors_12, f, HEIGHTS, A_TAB, K_TAB, Z0_USED = read_gwa_lib(LIB_FILE, Z0_TARGET) # lecture du fichier .lib exporté depuis GWA
+Z0_TARGET = 0.03 # roughness
+sectors_12, f, HEIGHTS, A_TAB, K_TAB, Z0_USED = read_gwa_manual(Z0_TARGET) # lecture du fichier .lib exporté depuis GWA
 z_hub = 90.0 # hauteur du moyeu en mètres
 R = 126.0 # rotor diameter in meters
 d_min = 4*R # minimum distance between turbines
 side = 3000.0  # Parcelle de 3x3 km
-A_90, k_90 = get_A_k(z_hub)  # Récupération des paramètres interpolés à 90 m
+A_90, k_90 = get_A_k(z_hub,HEIGHTS, A_TAB, K_TAB)  # Récupération des paramètres interpolés à 90 m
 # ---------------------------------------------------------------------
 # Création de la WindRose à résolution 5°
 wind_rose_5deg, wind_directions, wind_speeds, freq_table = build_floris_wind_rose(sectors_12, f, A_90, k_90, d_theta=5.0)
@@ -132,7 +133,7 @@ plot_fixed_cost_sensivity(spacings_D, N_sp, AEP_sp, lcoe_func, P_turb)
 print(f"--- RÉSULTATS À HAUTEUR DU MOYEU (90 m) ---")
 print(f"Vitesse moyenne globale à 90 m : {U_mean_global(A_90, k_90, f):.2f} m/s")
 wind_rose_5deg.plot()
-plot_weibull(A_90, k_90, f, wind_speeds, freq_table) # Visualisation de la distribution de Weibull
+plot_weibull(A_90, k_90, f, wind_speeds, freq_table, sectors_12) # Visualisation de la distribution de Weibull
 
 plot_layout(x, y, side, d_min) # Visualisation de l'agencement
 print(f"Nombre de turbines : {n_turbines}")
