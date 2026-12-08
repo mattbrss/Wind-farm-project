@@ -128,7 +128,7 @@ print(f"Perte moyenne par turbine : {loss_turb.mean()*100:.1f} % (min {loss_turb
 for i in order[:5]:
     print(f"  turbine {i:3d} (x={x[i]:.0f} m, y={y[i]:.0f} m) : perte {loss_turb[i]*100:.1f} %")
 
-# plot_loss_per_turbine(x, y, loss_turb, side)
+plot_loss_per_turbine(x, y, loss_turb, side)
 
 # --- 3b. Champ d'écoulement pour la direction dominante (design initial 4D) ---
 dom_dir = wind_directions[np.argmax(freq_table.sum(axis=1))]             # Direction de fréquence max
@@ -136,7 +136,7 @@ sec = np.argmin(np.abs(((sectors_12 - dom_dir + 180) % 360) - 180))      # Secte
 U_dom = float(U_mean(A_90[sec], k_90[sec]))                              # Vitesse moyenne de ce secteur
 
 print(f"\n--- 3b. CHAMP D'ÉCOULEMENT --- direction dominante : {dom_dir:.0f}° | U = {U_dom:.1f} m/s")
-# plot_flow_field_dominant_direction(z_hub, x, y, dom_dir, U_dom, side)
+plot_flow_field_dominant_direction(z_hub, x, y, dom_dir, U_dom, side)
 
 # --- 3c. Balayage de l'espacement (4D à 10D à angle fixé) ---
 # Plus l'espacement augmente, plus le nombre de turbines N diminue dans la parcelle
@@ -155,7 +155,7 @@ for s in spacings_D:
 N_sp, AEP_sp, WL_sp = np.array(N_sp), np.array(AEP_sp), np.array(WL_sp)
 fmodel.set(layout_x=x, layout_y=y)  # Restauration du layout initial
 
-# plot_sillage_losses_against_spacing_and_turbine_count(spacings_D, WL_sp, N_sp, AEP_sp)
+plot_sillage_losses_against_spacing_and_turbine_count(spacings_D, WL_sp, N_sp, AEP_sp)
 
 
 # =====================================================================
@@ -177,8 +177,8 @@ fmodel.set(layout_x=x_opt, layout_y=y_opt)
 aep_w_opt, aep_f_opt = aep_par_turbine(N_opt, fmodel)
 loss_turb_opt = 1.0 - aep_w_opt / aep_f_opt
 
-# plot_loss_per_turbine(x_opt, y_opt, loss_turb_opt, side)
-# plot_flow_field_dominant_direction(z_hub, x_opt, y_opt, dom_dir, U_dom, side)
+plot_loss_per_turbine(x_opt, y_opt, loss_turb_opt, side)
+plot_flow_field_dominant_direction(z_hub, x_opt, y_opt, dom_dir, U_dom, side)
 fmodel.set(layout_x=x, layout_y=y)  # Restauration du layout initial
 
 # --- 4b bis. Visualisation pour N = 22 turbines (espacement 5.5 D) ---
@@ -189,6 +189,7 @@ fmodel.set(layout_x=x_22, layout_y=y_22)
 aep_w_22, aep_f_22 = aep_par_turbine(N_22, fmodel)
 loss_turb_22 = 1.0 - aep_w_22 / aep_f_22
 
+plot_layout(x_22, y_22, side, 5.5 * R)
 plot_loss_per_turbine(x_22, y_22, loss_turb_22, side)
 plot_flow_field_dominant_direction(z_hub, x_22, y_22, dom_dir, U_dom, side)
 fmodel.set(layout_x=x, layout_y=y)  # Restauration du layout initial
@@ -207,7 +208,7 @@ P_farm_opt = N_opt * P_turb
 
 print(f"--- RÉSULTATS À HAUTEUR DU MOYEU (90 m) ---")
 print(f"Vitesse moyenne globale à 90 m : {U_mean_global(A_90, k_90, f):.2f} m/s")
-# wind_rose_5deg.plot()
+wind_rose_5deg.plot()
 plot_weibull(A_90, k_90, f, wind_speeds, freq_table, sectors_12) # Visualisation de la distribution de Weibull
 ti_values = [0.04, 0.06, 0.08, 0.10, 0.12]
 power_values = [10, 15]
