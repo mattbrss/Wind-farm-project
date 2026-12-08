@@ -5,6 +5,9 @@ from Wind_data_V1 import build_floris_wind_rose, get_A_k,U_mean,U_mean_global,pl
 from Windfarm_layout import optimized_layout_rhombus, optimal_layout_angle_rhombus, plot_layout, lattice_from_angle
 from Wake_analysis import aep_par_turbine, plot_loss_per_turbine, plot_flow_field_dominant_direction, plot_sillage_losses_against_spacing_and_turbine_count, plot_LCOE_vs_spacing
 from Cost_analysis import plot_fixed_cost_sensivity
+from Parametric_analysis import intensity_turbulence_analysis, power_of_turbine_analysis
+
+
 # =====================================================================
 # 0. PARAMÈTRES GÉNÉRAUX (GÉOMÉTRIE, TURBINE ET MODÈLE DE COÛT)
 # =====================================================================
@@ -78,7 +81,7 @@ print("\n--- 2. RÉSULTATS DU DESIGN INITIAL (4D) ---")
 print(f"Nombre de turbines : {n_turbines}")
 print(f"Production annuelle d'énergie (AEP) : {aep_gwh:.2f} GWh")
 print(f"LCOE estimé : {lcoe:.2f} €/MWh")
-# plot_layout(x, y, side, d_min)
+plot_layout(x, y, side, d_min)
 
 
 # =====================================================================
@@ -98,7 +101,7 @@ print(f"Perte moyenne par turbine : {loss_turb.mean()*100:.1f} % (min {loss_turb
 for i in order[:5]:
     print(f"  turbine {i:3d} (x={x[i]:.0f} m, y={y[i]:.0f} m) : perte {loss_turb[i]*100:.1f} %")
 
-# plot_loss_per_turbine(x, y, loss_turb, side)
+plot_loss_per_turbine(x, y, loss_turb, side)
 
 # --- 3b. Champ d'écoulement pour la direction dominante (design initial 4D) ---
 dom_dir = wind_directions[np.argmax(freq_table.sum(axis=1))]             # Direction de fréquence max
@@ -106,7 +109,7 @@ sec = np.argmin(np.abs(((sectors_12 - dom_dir + 180) % 360) - 180))      # Secte
 U_dom = float(U_mean(A_90[sec], k_90[sec]))                              # Vitesse moyenne de ce secteur
 
 print(f"\n--- 3b. CHAMP D'ÉCOULEMENT --- direction dominante : {dom_dir:.0f}° | U = {U_dom:.1f} m/s")
-# plot_flow_field_dominant_direction(z_hub, x, y, dom_dir, U_dom, side)
+plot_flow_field_dominant_direction(z_hub, x, y, dom_dir, U_dom, side)
 
 # --- 3c. Balayage de l'espacement (4D à 10D à angle fixé) ---
 # Plus l'espacement augmente, plus le nombre de turbines N diminue dans la parcelle
@@ -126,12 +129,13 @@ N_sp, AEP_sp, WL_sp = np.array(N_sp), np.array(AEP_sp), np.array(WL_sp)
 fmodel.set(layout_x=x, layout_y=y)  # Restauration du layout initial
 
 plot_sillage_losses_against_spacing_and_turbine_count(spacings_D, WL_sp, N_sp, AEP_sp)
-plot_LCOE_vs_spacing(spacings_D, lcoe_func(N_sp*P_turb, AEP_sp*1e3), N_sp) # AEP en MWh = GWh*1e3
+
 
 # =====================================================================
 # 4. OPTIMISATION DU LCOE & SENSIBILITÉ AU COÛT FIXE (Cfix)
 # =====================================================================
-print("\n--- 4. OPTIMISATION DU LCOE & SENSIBILITÉ AU COÛT FIXE (Cfix) ---")
+
+plot_LCOE_vs_spacing(spacings_D, N_sp, AEP_sp, lcoe_func, P_turb)
 
 # --- 4a. Identification de l'espacement optimal pour Cfix = 20 M€ ---
 LCOE_base = lcoe_func(N_sp * P_turb, AEP_sp * 1e3, Cfix=C_fix)
@@ -162,8 +166,35 @@ plot_loss_per_turbine(x_22, y_22, loss_turb_22, side)
 plot_flow_field_dominant_direction(z_hub, x_22, y_22, dom_dir, U_dom, side)
 fmodel.set(layout_x=x, layout_y=y)  # Restauration du layout initial
 
-print("Capacity factor pour N=22 turbines (5.5D) : {:.1f} %".format((aep_w_22.sum() / 1e6) / (P_turb * N_22 * 8760.0) * 100)) # AEP/(P*8760) en MWh
 # --- 4c. Courbes LCOE/AEP vs N et sensibilité à Cfix ---
 # On réutilise l'AEP calculé lors du balayage (aucune nouvelle simulation FLORIS requise)
 print("\n--- 4. SENSIBILITÉ À Cfix ---")
 plot_fixed_cost_sensivity(spacings_D, N_sp, AEP_sp, lcoe_func, P_turb)
+
+# =====================================================================
+# 5. ANALYSE PARAMÉTRIQUE (INTENSITÉ DE TURBULENCE & PUISSANCE NOMINALE)
+# =====================================================================
+# On se place sur le layout optimal identifié à l'étape 4
+fmodel.set(layout_x=x_opt, layout_y=y_opt)
+P_farm_opt = N_opt * P_turb
+
+ti_values = [0.04, 0.06, 0.08, 0.10, 0.12]
+power_values = [10, 15]
+
+power_values = [5, 10, 15]
+
+TURBINE_MAP = {
+    5: "nrel_5MW",
+    10: "iea_10MW",
+    15: "iea_15MW",
+}
+# --- 5a. Sensibilité à l'intensité de turbulence (TI) ---
+print("\n--- 5a. ANALYSE PARAMÉTRIQUE : INTENSITÉ DE TURBULENCE (TI) ---")
+loss_ti, wake_loss_ti, cf_ti, aep_ti = intensity_turbulence_analysis(fmodel, wind_rose_5deg, ti_values, P_farm_opt, N_opt)
+
+# --- 5b. Sensibilité à la puissance nominale des turbines ---
+print("\n--- 5b. ANALYSE PARAMÉTRIQUE : PUISSANCE NOMINALE DES TURBINES ---")
+loss_pow, wake_loss_pow, cf_pow, aep_pow = power_of_turbine_analysis(fmodel,  N_opt, power_values, TURBINE_MAP)
+
+# Restauration du modèle FLORIS (turbine de base et layout initial)
+fmodel.set(turbine_type=["nrel_5MW"], layout_x=x, layout_y=y)
