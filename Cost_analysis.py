@@ -6,10 +6,10 @@ def plot_fixed_cost_sensivity(spacings_D, N_sp, AEP_sp, lcoe_func, P_turb):
     for Cf in [0, 10e6, 20e6, 40e6, 80e6]:
         L_cf = lcoe_func(N_sp*P_turb, AEP_sp*1e3, Cfix=Cf)   # AEP en MWh = GWh*1e3
         i_opt = np.argmin(L_cf)
-        ax.plot(spacings_D, L_cf, "o-", label=f"Cfix = {Cf/1e6:.0f} M€ (opt : {spacings_D[i_opt]:.1f} D, N={N_sp[i_opt]})")
+        ax.plot(spacings_D, L_cf, "o-", label=f"Cfix = {Cf/1e6:.0f} M€ (optimum: {spacings_D[i_opt]:.1f} D, N={N_sp[i_opt]})")
         ax.plot(spacings_D[i_opt], L_cf[i_opt], "k*", ms=14)
         print(f"Cfix = {Cf/1e6:4.0f} M€ -> espacement optimal {spacings_D[i_opt]:.1f} D, N = {N_sp[i_opt]}, LCOE = {L_cf[i_opt]:.2f} €/MWh")
-    ax.set(xlabel="Espacement [D]", ylabel="LCOE [€/MWh]", title="Influence de Cfix sur l'optimum (angle fixé)")
+    ax.set(xlabel="Spacing [D]", ylabel="LCOE [€/MWh]", title="Effect of Cfix on the optimum (fixed angle)")
     ax.legend(); ax.grid(alpha=0.3)
     plt.tight_layout()
     plt.show()
@@ -40,7 +40,7 @@ def plot_lcoe_and_aep_vs_N(spacings_D, N_sp, AEP_sp, lcoe_func, P_turb, Cfix=20e
     # --- Axe gauche : LCOE ---
     color_lcoe = "tab:blue"
     l1 = ax1.plot(N_sorted, LCOE_sorted, "o-", color=color_lcoe, lw=2, label="LCOE [€/MWh]")
-    ax1.set_xlabel("Nombre de turbines N (parcelle 3×3 km)")
+    ax1.set_xlabel("Number of turbines N (3×3 km site)")
     ax1.set_ylabel("LCOE [€/MWh]", color=color_lcoe)
     ax1.tick_params(axis="y", labelcolor=color_lcoe)
     ax1.grid(alpha=0.3)
@@ -50,7 +50,7 @@ def plot_lcoe_and_aep_vs_N(spacings_D, N_sp, AEP_sp, lcoe_func, P_turb, Cfix=20e
                      label=f"Optimum : N={N_opt} ({sp_opt:.1f}D), LCOE={LCOE_opt:.2f} €/MWh")
     ax1.axvline(N_opt, color="red", linestyle="--", alpha=0.6)
     ax1.annotate(
-        f"LCOE min = {LCOE_opt:.2f} €/MWh\nN = {N_opt} ({sp_opt:.1f} D)\nAEP = {AEP_opt:.1f} GWh",
+        f"Minimum LCOE = {LCOE_opt:.2f} €/MWh\nN = {N_opt} ({sp_opt:.1f} D)\nAEP = {AEP_opt:.1f} GWh",
         xy=(N_opt, LCOE_opt),
         xytext=(N_opt + 5, LCOE_opt + 3),
         arrowprops=dict(arrowstyle="->", color="red", lw=1.5),
@@ -70,6 +70,6 @@ def plot_lcoe_and_aep_vs_N(spacings_D, N_sp, AEP_sp, lcoe_func, P_turb, Cfix=20e
     labels = [l.get_label() for l in lines]
     ax1.legend(lines, labels, loc="upper left")
 
-    plt.title(f"Évolution du LCOE et de l'AEP en fonction de N (Cfix = {Cfix/1e6:.0f} M€)")
+    plt.title(f"LCOE and AEP vs. N (Cfix = {Cfix/1e6:.0f} M€)")
     plt.tight_layout()
     plt.show()
