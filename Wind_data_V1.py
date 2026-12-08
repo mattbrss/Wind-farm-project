@@ -5,7 +5,7 @@ from floris import WindRose
 import matplotlib.pyplot as plt
 
 # =====================================================================
-# 1. DONNÉES BRUTES EXTRAITES DU GWA (.lib) - RIGA (z0 = 0.03m)
+# 1. DONNÉES BRUTES EXTRAITES DU GWA (.lib) - RIGA (z0 = 0.03m) - 55.811592° N, 24.083576° E
 # Secteurs : 0°, 30°, 60°, 90°, 120°, 150°, 180°, 210°, 240°, 270°, 300°, 330°
 # =====================================================================
 sectors_12 = np.arange(0, 360, 30) # directions des 12 secteurs (en degrés)
