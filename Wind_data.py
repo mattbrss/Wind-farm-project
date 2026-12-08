@@ -89,10 +89,9 @@ def get_A_k(z_hub,HEIGHTS, A_TAB, K_TAB):
     if h[i1] == z_hub:                                        # hauteur présente telle quelle
         return A_TAB[i1].copy(), K_TAB[i1].copy()
     i0 = i1 - 1
-    alpha = np.log(A_TAB[i1] / A_TAB[i0]) / np.log(h[i1] / h[i0])     # exposant de cisaillement par secteur
-    A = A_TAB[i0] * (z_hub / h[i0]) ** alpha                          # loi de puissance
     w = (z_hub - h[i0]) / (h[i1] - h[i0])
-    k = K_TAB[i0] + w * (K_TAB[i1] - K_TAB[i0])                       # k : interpolation linéaire
+    A = A_TAB[i0] + w * (A_TAB[i1] - A_TAB[i0])      # interpolation linéaire
+    k = K_TAB[i0] + w * (K_TAB[i1] - K_TAB[i0])
     return A, k
 
 def U_mean(A, k):
@@ -108,32 +107,29 @@ def U_mean_global(A, k, f):
 # =====================================================================
 # CONSTRUCTION DE LA WINDROSE FLORIS (avec interpolation angulaire périodique)
 # =====================================================================
-def build_floris_wind_rose(dirs_12, f_12, A_12, k_12, d_theta=5.0, d_ws=1.0, ti=0.06, ws_max=30.0):
+def build_floris_wind_rose(dirs_12, f_12, A_12, k_12, d_theta=5.0, d_ws=1.0, ti=0.06):
     """
     Construit une WindRose FLORIS à partir des 12 secteurs Weibull, à la résolution angulaire d_theta.
     """
+    from scipy.interpolate import interp1d
+    dirs_ext = np.append(dirs_12, 360.0)
+    f_ext = np.append(f_12, f_12[0]); A_ext = np.append(A_12, A_12[0]); k_ext = np.append(k_12, k_12[0])
     wind_directions = np.arange(0.0, 360.0, d_theta)
-    wind_speeds = np.arange(d_ws, ws_max + d_ws / 2, d_ws)
-
-    # interpolation périodique (359° -> 0°) puis renormalisation de la fréquence directionnelle
-    f_interp = np.interp(wind_directions, dirs_12, f_12, period=360.0)
-    A_interp = np.interp(wind_directions, dirs_12, A_12, period=360.0)
-    k_interp = np.interp(wind_directions, dirs_12, k_12, period=360.0)
-    f_interp = f_interp / f_interp.sum()
-
-    # probabilité Weibull de chaque classe de vitesse, via la fonction de répartition (CDF)
-    edges = np.concatenate(([0.0], wind_speeds[:-1] + d_ws / 2.0, [np.inf]))
-    cdf = 1.0 - np.exp(-(edges[None, :] / A_interp[:, None]) ** k_interp[:, None])
-    prob_ws = np.diff(cdf, axis=1)                            # chaque ligne somme à 1
-
-    freq_table = f_interp[:, None] * prob_ws                  # (directions x vitesses), somme = 1
-
-    wind_rose = WindRose(
-        wind_directions=wind_directions,
-        wind_speeds=wind_speeds,
-        freq_table=freq_table,
-        ti_table=ti,
-    )
+    wind_speeds = np.arange(1.0, 26.0, d_ws)
+    f_interp = interp1d(dirs_ext, f_ext, kind='linear')(wind_directions)
+    A_interp = interp1d(dirs_ext, A_ext, kind='cubic')(wind_directions)
+    k_interp = interp1d(dirs_ext, k_ext, kind='cubic')(wind_directions)
+    f_interp = f_interp / np.sum(f_interp)
+    freq_table = np.zeros((len(wind_directions), len(wind_speeds)))
+    for i in range(len(wind_directions)):
+        u_low = np.maximum(0.0, wind_speeds - d_ws / 2.0)
+        u_high = wind_speeds + d_ws / 2.0
+        prob_ws = np.exp(-(u_low / A_interp[i]) ** k_interp[i]) - np.exp(-(u_high / A_interp[i]) ** k_interp[i])
+        prob_ws = prob_ws / np.sum(prob_ws)
+        freq_table[i, :] = f_interp[i] * prob_ws
+    ti_table = np.full_like(freq_table, ti)
+    wind_rose = WindRose(wind_directions=wind_directions, wind_speeds=wind_speeds,
+                         freq_table=freq_table, ti_table=ti_table)
     return wind_rose, wind_directions, wind_speeds, freq_table
 
 
@@ -150,13 +146,13 @@ def plot_weibull(A_90, k_90, f, ws, freq_2d,sectors_12):
     u_glob = U_mean_global(A_90, k_90, f)
 
     ax.bar(ws, np.sum(freq_2d, axis=0), width=0.8, alpha=0.6, color="steelblue",
-           label="Distribution globale (tous secteurs)")
+            label="Global distribution (all sectors)")
     ax.plot(u_fine, pdf_dom, "r-", lw=2,
-            label=f"Weibull secteur dominant ({sectors_12[dom_idx]:.0f}°: A={A_90[dom_idx]:.1f}, k={k_90[dom_idx]:.2f})")
-    ax.axvline(u_glob, color="k", linestyle="--", label=f"Vitesse moyenne = {u_glob:.2f} m/s")
-    ax.set_xlabel("Vitesse du vent U [m/s]")
-    ax.set_ylabel("Probabilité / Fréquence [-]")
-    ax.set_title("Distribution des vitesses de vent à 90 m")
+            label=f"Weibull dominant sector {sectors_12[dom_idx]:.0f}°: A={A_90[dom_idx]:.1f}, k={k_90[dom_idx]:.2f}")
+    ax.axvline(u_glob, color="k", linestyle="--", label=f"Mean wind speed = {u_glob:.2f} m/s")
+    ax.set_xlabel("Wind speed U [m/s]")
+    ax.set_ylabel("Probability / frequency [-]")
+    ax.set_title("Wind speed distribution at 90 m")
     ax.legend()
     ax.grid(True, alpha=0.3)
     plt.tight_layout()
