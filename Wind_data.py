@@ -14,23 +14,6 @@ from floris import WindRose
 import matplotlib.pyplot as plt
 
 # =====================================================================
-# PARAMÈTRES
-# =====================================================================
-LIB_FILE = Path(__file__).parent / "gwc_point_1.lib"   # fichier exporté depuis GWA
-
-# Rugosité z0 [m] de la classe du .lib à utiliser. ATTENTION : cela change fortement la ressource
-# (vitesse moyenne à 100 m pour ce .lib : z0=0 -> 8.27 m/s ; 0.03 -> 7.58 ; 0.1 -> 7.09 ;
-#  0.4 -> 6.40 ; 3.0 -> 4.99 m/s). Le site GWA (windSpeed.csv) donne ~7.2 m/s à 100 m, donc
-# la classe 0.1 m (terrain ouvert, quelques obstacles) est la plus cohérente. z0 = 0 correspond à la mer.
-Z0_TARGET = 0.03
-
-# Calage optionnel de l'échelle A pour retrouver une vitesse moyenne connue du site :
-# None = pas de calage ; sinon (vitesse moyenne [m/s], hauteur [m]), ex. (7.23, 100.0)
-SPEED_CALIBRATION = None
-# SPEED_CALIBRATION = (7.23, 100.0)
-
-
-# =====================================================================
 # OPTION A : lecture du fichier .lib de GWA
 # =====================================================================
 def read_gwa_lib(filepath, target_z0):
