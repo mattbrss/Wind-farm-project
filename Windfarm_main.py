@@ -1,14 +1,17 @@
 import numpy as np
 from floris import FlorisModel
+from pathlib import Path
 
-from Wind_data_V1 import build_floris_wind_rose, get_A_k,U_mean,U_mean_global,plot_weibull, sectors_12, f
+from Wind_data import build_floris_wind_rose, get_A_k,U_mean,U_mean_global,plot_weibull, read_gwa_lib
 from Windfarm_layout import optimized_layout_rhombus, optimal_layout_angle_rhombus, plot_layout, lattice_from_angle
 from Wake_analysis import aep_par_turbine, plot_loss_per_turbine, plot_flow_field_dominant_direction, plot_sillage_losses_against_spacing_and_turbine_count
 from Cost_analysis import plot_fixed_cost_sensivity
 # =====================================================================
 # Paramètres du parc éolien et du modèle FLORIS
 # =====================================================================
-
+LIB_FILE = Path(__file__).parent / "gwc_point_1.lib" 
+Z0_TARGET = 0.1
+sectors_12, f, HEIGHTS, A_TAB, K_TAB, Z0_USED = read_gwa_lib(LIB_FILE, Z0_TARGET) # lecture du fichier .lib exporté depuis GWA
 z_hub = 90.0 # hauteur du moyeu en mètres
 R = 126.0 # rotor diameter in meters
 d_min = 4*R # minimum distance between turbines

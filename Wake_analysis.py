@@ -15,16 +15,12 @@ def aep_par_turbine(N, fmodel: FlorisModel):
     aep_w (ndarray): AEP de chaque turbine avec sillages.
     aep_f (ndarray): AEP de chaque turbine en vent libre.
     """
-    # recuparation of frequency 
-    freq = fmodel.wind_data.unpack_freq()                 # (1800,)
-    # Run the model with wake effects
+    # Run the FLORIS model to compute the AEP with wake effects
     fmodel.run()
-    P = fmodel.get_turbine_powers().reshape(-1, N)      # (1800, N) reshape pour que chaque colonne corresponde à une turbine
-    aep_w = (P * freq[:, None]).sum(axis=0) * 8760.0      # 
-    # Run the model without wake effects
+    aep_w = fmodel.get_expected_turbine_powers() * 8760.0   # [Wh], avec sillages
+    # Run the FLORIS model without wake effects to compute the AEP in free wind
     fmodel.run_no_wake()
-    P0 = fmodel.get_turbine_powers().reshape(-1, N)     # (1800, N)
-    aep_f = (P0 * freq[:, None]).sum(axis=0) * 8760.0
+    aep_f = fmodel.get_expected_turbine_powers() * 8760.0   # [Wh], vent libre
     return aep_w, aep_f
 
 def plot_loss_per_turbine(x, y, loss_turb, side):
